@@ -26,7 +26,9 @@ import {
   SidebarGroupContent,
 
   SidebarProvider,
+  useSidebar,
 } from '@/components/ui/sidebar';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { Card } from '@/components/ui/card';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -40,6 +42,20 @@ const baseUrl = import.meta.env.VITE_APP_BASE_URL;
 
 // Example: secret key (only if VITE_ prefixed)
 const secretKey = import.meta.env.VITE_SERVER_SECRET_KEY;
+
+const SidebarToggle = () => {
+  const { toggleSidebar } = useSidebar();
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="w-8 h-8 sm:w-10 sm:h-10"
+      onClick={toggleSidebar}
+    >
+      <Menu size={18} className="sm:w-5 sm:h-5" />
+    </Button>
+  );
+};
 
 const Layout = () => {
   /** --------------------- State --------------------- */
@@ -62,7 +78,8 @@ const Layout = () => {
   const [editingId, setEditingId] = useState(null);
   const [editValue, setEditValue] = useState('');
   const [isSidebarOpen, setSidebarOpen] = useState(true);
-  const collapsed = !isSidebarOpen;
+  const isMobile = useIsMobile();
+  const collapsed = !isMobile && !isSidebarOpen;
 
   const textareaRef = useRef(null);
   const messagesEndRef = useRef(null);
@@ -493,14 +510,7 @@ const Layout = () => {
 
       <main className="flex flex-col flex-1 w-full h-screen overflow-hidden">
         <header className="flex items-center gap-2 px-3 py-2 bg-white border-b shadow-sm sm:gap-3 sm:px-4 sm:py-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="w-8 h-8 sm:w-10 sm:h-10"
-            onClick={() => setSidebarOpen((prev) => !prev)}
-          >
-            <Menu size={18} className="sm:w-5 sm:h-5" />
-          </Button>
+          <SidebarToggle />
           <h1 className="text-base font-semibold truncate sm:text-lg">
             {activeConversation?.title || 'New Conversation'}
           </h1>
